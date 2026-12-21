@@ -132,6 +132,3 @@ One important part of this project was using the structure and coding style I ha
 
 This helped me maintain a coding style I was familiar with while expanding my knowledge of how to build a more complete application.
 
-**Overall contribution: 60% personal work and 40% AI assistance.**
-
-This percentage represents my estimate of the division of work on the project.
