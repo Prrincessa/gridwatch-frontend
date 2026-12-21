@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridWatch GH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>GridWatch GH</h1>
+        <p class="subtitle">Community power outage log &amp; backup planner</p>
+      </div>
+      <span id="userBadge" class="badge">Guest</span>
+    </div>
+    <div class="container" id="navBar">
+      <nav class="nav" id="nav">
+        <button type="button" data-view="feed">Outage Feed</button>
+        <button type="button" data-view="summary">Area Summary</button>
+        <button type="button" data-view="tips">Tips</button>
+        <button type="button" data-view="advisories">Advisories</button>
+        <button type="button" data-view="profile" class="auth-only">My Profile</button>
+        <button type="button" data-view="admin" class="admin-only">Admin</button>
+        <button type="button" data-view="login" class="guest-only">Login / Register</button>
+        <button type="button" id="logoutBtn" class="auth-only">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="statusMessage" class="alert hidden" role="alert"></div>
+  </div>
+
+  <main class="container">
+
+   
+    <section id="view-feed" class="view main-grid">
+            <!-- Left Card: Post a report --> 
+      <div class="card">
+        <div class="card-header">
+          <h2>Post a Power Report</h2>
+          <span class="mode-tag">LIVE</span>
+        </div>
+
+        <p class="guest-only hint-text">Please log in or register to post and confirm reports.</p>
+
+        <form id="reportForm" class="auth-only">
+          <div class="form-group">
+            <label for="r-city">City</label>
+            <input type="text" id="r-city" placeholder="e.g. Accra" required />
+          </div>
+          <div class="form-group">
+            <label for="r-area">Area / Neighbourhood</label>
+            <input type="text" id="r-area" placeholder="e.g. East Legon" required />
+          </div>
+          <div class="form-group">
+            <label for="r-status">Power Status</label>
+            <select id="r-status" required>
+              <option value="outage">Outage</option>
+              <option value="low_voltage">Low Voltage / Fluctuating</option>
+              <option value="power_on">Power On</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="r-duration">Estimated Duration</label>
+            <input type="text" id="r-duration" placeholder="e.g. 2 hours" />
+          </div>
+          <div class="form-group">
+            <label for="r-notes">Notes</label>
+            <textarea id="r-notes" placeholder="e.g. Transformer blown near the junction"></textarea>
+          </div>
+          <div class="button-row">
+            <button type="submit" class="btn btn-primary">Post Report</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Card: The feed -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Outage &amp; Power Status Feed</h2>
+          <button type="button" id="refreshBtn" class="btn btn-outline">Refresh</button>
+        </div>
+
+        <div class="filters">
+          <input type="text" id="f-area" placeholder="Search area or city" />
+          <select id="f-status">
+            <option value="">Any status</option>
+            <option value="outage">Outage</option>
+            <option value="low_voltage">Low Voltage / Fluctuating</option>
+            <option value="power_on">Power On</option>
+          </select>
+          <select id="f-recent">
+            <option value="">Any time</option>
+            <option value="1">Last hour</option>
+            <option value="6">Last 6 hours</option>
+            <option value="24">Last 24 hours</option>
+            <option value="168">Last 7 days</option>
+          </select>
+          <button type="button" id="filterBtn" class="btn btn-primary">Search</button>
+          <button type="button" id="clearBtn" class="btn btn-secondary">Clear</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="feedTable">
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Posted By</th>
+                <th>Confirmations</th>
+                <th>Moderation</th>
+              </tr>
+            </thead>
+            <tbody id="feedTableBody">
+              <tr>
+                <td colspan="6" class="empty-state">Loading reports...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-summary" class="view main-grid single hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Area Summary (Last 24 Hours)</h2>
+        </div>
+        <div class="filters">
+          <input type="text" id="summaryArea" placeholder="Enter an area, e.g. Madina" />
+          <button type="button" id="summaryBtn" class="btn btn-primary">Show Summary</button>
+        </div>
+        <div id="summaryResult"></div>
+      </div>
+    </section>
+
+    <section id="view-tips" class="view main-grid single hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Safety &amp; Energy-Saving Tips</h2>
+        </div>
+        <div class="filters">
+          <select id="tipCategory">
+            <option value="">All categories</option>
+            <option value="surge_protection">Surge protection</option>
+            <option value="appliance_load">Appliance load</option>
+            <option value="battery_care">Battery care</option>
+            <option value="energy_saving">Energy saving</option>
+            <option value="safety">Safety</option>
+          </select>
+          <button type="button" id="myBookmarksBtn" class="btn btn-secondary auth-only">Show My Bookmarks</button>
+        </div>
+        <div id="tipsList"></div>
+      </div>
+    </section>
+
+    <section id="view-advisories" class="view main-grid single hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Official Advisories</h2>
+        </div>
+        <div id="advisoryList"></div>
+      </div>
+    </section>
+
+    <section id="view-profile" class="view main-grid hidden">
+      <!-- Left Card: profile summary and edit form -->
+      <div class="card">
+        <div class="profile-header">
+          <svg class="avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Profile picture">
+            <circle cx="50" cy="31" r="19" fill="#0b7a6e"/>
+            <path d="M14 92 C14 66 30 56 50 56 C70 56 86 66 86 92 Q86 96 82 96 L18 96 Q14 96 14 92 Z" fill="#0b7a6e"/>
+          </svg>
+          <h2 id="profileName">Your Name</h2>
+          <p id="profileEmail" class="muted"></p>
+          <span id="roleTag" class="mode-tag">USER</span>
+          <div class="profile-chips">
+            <span id="profileLocation" class="tag">📍 Location</span>
+            <span id="profileBackup" class="tag">🔋 Backup</span>
+          </div>
+        </div>
+
+        <div class="card-header">
+          <h2>Edit Details</h2>
+        </div>
+        <form id="profileForm">
+          <div class="form-group">
+            <label for="p-email">Email Address</label>
+            <input type="email" id="p-email" disabled />
+          </div>
+          <div class="form-group">
+            <label for="p-name">Full Name</label>
+            <input type="text" id="p-name" required />
+          </div>
+          <div class="form-group">
+            <label for="p-city">City</label>
+            <input type="text" id="p-city" required />
+          </div>
+          <div class="form-group">
+            <label for="p-neighborhood">Neighbourhood</label>
+            <input type="text" id="p-neighborhood" required />
+          </div>
+          <div class="form-group">
+            <label for="p-backup">Preferred Backup Setup</label>
+            <select id="p-backup">
+              <option value="none">None</option>
+              <option value="inverter">Inverter</option>
+              <option value="solar">Solar</option>
+              <option value="power_bank">Power bank</option>
+              <option value="generator">Generator</option>
+            </select>
+          </div>
+          <div class="button-row">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Card: recent outages in the user's neighbourhood -->
+      <div class="card">
+        <div class="card-header">
+          <h2 id="nearbyTitle">Recent Outages Near You</h2>
+          <button type="button" id="nearbyRefreshBtn" class="btn btn-outline">Refresh</button>
+        </div>
+        <div id="nearbyList"></div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="view main-grid hidden">
+      <!-- Left Card: Publish / edit advisory -->
+      <div class="card">
+        <div class="card-header">
+          <h2 id="advisoryFormTitle">Publish Advisory</h2>
+          <span id="advisoryModeBadge" class="mode-tag">CREATE MODE</span>
+        </div>
+        <form id="advisoryForm">
+          <input type="hidden" id="a-id" />
+          <div class="form-group">
+            <label for="a-title">Title</label>
+            <input type="text" id="a-title" placeholder="e.g. Planned maintenance in East Legon" required />
+          </div>
+          <div class="form-group">
+            <label for="a-body">Details</label>
+            <textarea id="a-body" placeholder="Describe the advisory" required></textarea>
+          </div>
+          <div class="button-row">
+            <button type="submit" id="advisorySubmitBtn" class="btn btn-primary">Publish Advisory</button>
+            <button type="button" id="advisoryCancelBtn" class="btn btn-secondary hidden">Cancel</button>
+          </div>
+        </form>
+        <small class="hint">To edit an advisory, open the Advisories page and click Edit. To verify or remove a report, use the Moderation buttons on the Outage Feed.</small>
+      </div>
+
+      <!-- Right Card: Platform metrics -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Platform Metrics</h2>
+          <button type="button" id="statsRefreshBtn" class="btn btn-outline">Refresh</button>
+        </div>
+        <div id="adminStats" class="stat-grid"></div>
+      </div>
+    </section>
+    
+    <section id="view-login" class="view main-grid hidden">
+      <!-- Left Card: Login -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Login</h2>
+        </div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="l-email">Email Address</label>
+            <input type="email" id="l-email" placeholder="e.g. ama@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="l-password">Password</label>
+            <input type="password" id="l-password" required />
+          </div>
+          <div class="button-row">
+            <button type="submit" class="btn btn-primary">Login</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Card: Register -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Create an Account</h2>
+          <span class="mode-tag">NEW USER</span>
+        </div>
+        <form id="registerForm">
+          <div class="form-group">
+            <label for="g-name">Full Name</label>
+            <input type="text" id="g-name" placeholder="e.g. Ama Boateng" required />
+          </div>
+          <div class="form-group">
+            <label for="g-email">Email Address</label>
+            <input type="email" id="g-email" placeholder="e.g. ama@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="g-password">Password</label>
+            <input type="password" id="g-password" placeholder="At least 6 characters" required />
+          </div>
+          <div class="form-group">
+            <label for="g-city">City</label>
+            <input type="text" id="g-city" placeholder="e.g. Accra" required />
+          </div>
+          <div class="form-group">
+            <label for="g-neighborhood">Neighbourhood</label>
+            <input type="text" id="g-neighborhood" placeholder="e.g. East Legon" required />
+          </div>
+          <div class="form-group">
+            <label for="g-backup">Preferred Backup Setup</label>
+            <select id="g-backup">
+              <option value="none">None</option>
+              <option value="inverter">Inverter</option>
+              <option value="solar">Solar</option>
+              <option value="power_bank">Power bank</option>
+              <option value="generator">Generator</option>
+            </select>
+          </div>
+          <div class="button-row">
+            <button type="submit" class="btn btn-primary">Register</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
