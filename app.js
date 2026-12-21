@@ -1,4 +1,3 @@
-// Change this to your Render backend address (no slash at the end)
 const API_BASE_URL = "https://gridwatch-backend-jok6.onrender.com";
 
 const statusMessage = document.getElementById("statusMessage");
