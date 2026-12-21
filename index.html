@@ -38,9 +38,9 @@
 
   <main class="container">
 
-   
+    <!-- ================= OUTAGE FEED ================= -->
     <section id="view-feed" class="view main-grid">
-            <!-- Left Card: Post a report --> 
+      <!-- Left Card: Post a report -->
       <div class="card">
         <div class="card-header">
           <h2>Post a Power Report</h2>
@@ -106,8 +106,13 @@
           <button type="button" id="clearBtn" class="btn btn-secondary">Clear</button>
         </div>
 
+        <!-- Section 1: Southern Ghana -->
+        <div class="section-heading">
+          <h3>Southern Ghana</h3>
+          <button type="button" id="southToggleBtn" class="btn btn-outline hidden">Show all</button>
+        </div>
         <div class="table-wrapper">
-          <table id="feedTable">
+          <table class="feed-table">
             <thead>
               <tr>
                 <th>Area</th>
@@ -118,7 +123,32 @@
                 <th>Moderation</th>
               </tr>
             </thead>
-            <tbody id="feedTableBody">
+            <tbody id="southTableBody">
+              <tr>
+                <td colspan="6" class="empty-state">Loading reports...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Section 2: Northern Ghana -->
+        <div class="section-heading">
+          <h3>Northern Ghana</h3>
+          <button type="button" id="northToggleBtn" class="btn btn-outline hidden">Show all</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="feed-table">
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Posted By</th>
+                <th>Confirmations</th>
+                <th>Moderation</th>
+              </tr>
+            </thead>
+            <tbody id="northTableBody">
               <tr>
                 <td colspan="6" class="empty-state">Loading reports...</td>
               </tr>
@@ -128,6 +158,7 @@
       </div>
     </section>
 
+    <!-- ================= AREA SUMMARY ================= -->
     <section id="view-summary" class="view main-grid single hidden">
       <div class="card">
         <div class="card-header">
@@ -141,6 +172,7 @@
       </div>
     </section>
 
+    <!-- ================= TIPS ================= -->
     <section id="view-tips" class="view main-grid single hidden">
       <div class="card">
         <div class="card-header">
@@ -161,6 +193,7 @@
       </div>
     </section>
 
+    <!-- ================= ADVISORIES ================= -->
     <section id="view-advisories" class="view main-grid single hidden">
       <div class="card">
         <div class="card-header">
@@ -170,6 +203,7 @@
       </div>
     </section>
 
+    <!-- ================= PROFILE ================= -->
     <section id="view-profile" class="view main-grid hidden">
       <!-- Left Card: profile summary and edit form -->
       <div class="card">
@@ -233,6 +267,7 @@
       </div>
     </section>
 
+    <!-- ================= ADMIN ================= -->
     <section id="view-admin" class="view main-grid hidden">
       <!-- Left Card: Publish / edit advisory -->
       <div class="card">
@@ -266,8 +301,35 @@
         </div>
         <div id="adminStats" class="stat-grid"></div>
       </div>
+
+      <!-- Full-width Card: Manage users -->
+      <div class="card span-all">
+        <div class="card-header">
+          <h2>Manage Users</h2>
+          <button type="button" id="usersRefreshBtn" class="btn btn-outline">Refresh</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Location</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr>
+                <td colspan="5" class="empty-state">Loading users...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
-    
+
+    <!-- ================= LOGIN / REGISTER ================= -->
     <section id="view-login" class="view main-grid hidden">
       <!-- Left Card: Login -->
       <div class="card">

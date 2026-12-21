@@ -1,5 +1,7 @@
+// Change this to your Render backend address (no slash at the end)
 const API_BASE_URL = "https://gridwatch-backend-jok6.onrender.com";
 
+// DOM Elements
 const statusMessage = document.getElementById("statusMessage");
 const userBadge = document.getElementById("userBadge");
 const nav = document.getElementById("nav");
@@ -18,7 +20,10 @@ const nearbyList = document.getElementById("nearbyList");
 const nearbyRefreshBtn = document.getElementById("nearbyRefreshBtn");
 
 const reportForm = document.getElementById("reportForm");
-const feedTableBody = document.getElementById("feedTableBody");
+const southTableBody = document.getElementById("southTableBody");
+const northTableBody = document.getElementById("northTableBody");
+const southToggleBtn = document.getElementById("southToggleBtn");
+const northToggleBtn = document.getElementById("northToggleBtn");
 const filterBtn = document.getElementById("filterBtn");
 const clearBtn = document.getElementById("clearBtn");
 const refreshBtn = document.getElementById("refreshBtn");
@@ -38,6 +43,8 @@ const advisorySubmitBtn = document.getElementById("advisorySubmitBtn");
 const advisoryCancelBtn = document.getElementById("advisoryCancelBtn");
 const adminStats = document.getElementById("adminStats");
 const statsRefreshBtn = document.getElementById("statsRefreshBtn");
+const usersTableBody = document.getElementById("usersTableBody");
+const usersRefreshBtn = document.getElementById("usersRefreshBtn");
 
 // The login token and user details are kept in the browser between visits
 let token = localStorage.getItem("token");
@@ -147,7 +154,10 @@ function showView(name) {
   if (name === "tips") fetchTips();
   if (name === "advisories") fetchAdvisories();
   if (name === "profile") fetchProfile();
-  if (name === "admin") fetchStats();
+  if (name === "admin") {
+    fetchStats();
+    fetchUsers();
+  }
 }
 
 // ------------------------------------------------------------
@@ -340,35 +350,80 @@ async function fetchReports() {
   if (status) params.set("status", status);
   if (recent) params.set("recent", recent);
 
-  feedTableBody.innerHTML = `
-    <tr>
-      <td colspan="6" class="empty-state">Loading reports... (the server can take up to a minute to wake up)</td>
-    </tr>
-  `;
+  setFeedMessage("Loading reports... (the server can take up to a minute to wake up)");
 
   try {
     const data = await api("/api/reports?" + params.toString());
-    renderReports(data.reports);
+    allReports = data.reports;
+    renderFeed();
   } catch (error) {
-    feedTableBody.innerHTML = `
-      <tr>
-        <td colspan="6" class="empty-state">Could not connect to server: ${esc(error.message)}</td>
-      </tr>
-    `;
+    setFeedMessage("Could not connect to server: " + esc(error.message));
   }
 }
 
-function renderReports(reports) {
+// ----- The feed is split into two sections: Southern and Northern Ghana -----
+
+let allReports = [];
+let showAllSouth = false;
+let showAllNorth = false;
+
+const northernRegions = ["Northern", "Upper East", "Upper West", "Savannah", "North East"];
+const northernCities = [
+  "tamale", "yendi", "bolgatanga", "bawku", "navrongo", "wa", "tumu",
+  "damongo", "bole", "nalerigu", "walewale", "gushegu", "savelugu"
+];
+
+// Decides which section a report belongs to.
+// Sample reports carry their region in the note, e.g. "[Upper East Region] ...".
+// Reports posted by users are placed by their city.
+function isNorthern(report) {
+  const match = /^\[(.+?) Region\]/.exec(report.notes || "");
+  if (match) return northernRegions.includes(match[1]);
+  return northernCities.includes(String(report.city).trim().toLowerCase());
+}
+
+function setFeedMessage(text) {
+  const row = `<tr><td colspan="6" class="empty-state">${text}</td></tr>`;
+  southTableBody.innerHTML = row;
+  northTableBody.innerHTML = row;
+}
+
+function renderFeed() {
+  const south = allReports.filter((report) => !isNorthern(report));
+  const north = allReports.filter((report) => isNorthern(report));
+  renderSection(south, southTableBody, southToggleBtn, showAllSouth);
+  renderSection(north, northTableBody, northToggleBtn, showAllNorth);
+}
+
+// Each section shows its 5 most recent reports, with a button to see the rest
+function renderSection(reports, tbody, toggleBtn, showAll) {
+  const visible = showAll ? reports : reports.slice(0, 5);
+  renderReports(visible, tbody);
+  toggleBtn.classList.toggle("hidden", reports.length <= 5);
+  toggleBtn.textContent = showAll ? "Show fewer" : "Show all (" + reports.length + ")";
+}
+
+southToggleBtn.addEventListener("click", () => {
+  showAllSouth = !showAllSouth;
+  renderFeed();
+});
+
+northToggleBtn.addEventListener("click", () => {
+  showAllNorth = !showAllNorth;
+  renderFeed();
+});
+
+function renderReports(reports, tbody) {
   if (reports.length === 0) {
-    feedTableBody.innerHTML = `
+    tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="empty-state">No reports found. Be the first to post one!</td>
+        <td colspan="6" class="empty-state">No reports in this section yet.</td>
       </tr>
     `;
     return;
   }
 
-  feedTableBody.innerHTML = "";
+  tbody.innerHTML = "";
 
   reports.forEach((report) => {
     const row = document.createElement("tr");
@@ -402,7 +457,7 @@ function renderReports(reports) {
       row.querySelector(".btn-remove").addEventListener("click", () => removeReport(report.id));
     }
 
-    feedTableBody.appendChild(row);
+    tbody.appendChild(row);
   });
 }
 
@@ -685,6 +740,72 @@ async function fetchStats() {
 }
 
 statsRefreshBtn.addEventListener("click", fetchStats);
+
+// GET /api/admin/users
+async function fetchUsers() {
+  try {
+    const data = await api("/api/admin/users");
+    renderUsers(data.users);
+  } catch (error) {
+    usersTableBody.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-state">Could not load users: ${esc(error.message)}</td>
+      </tr>
+    `;
+  }
+}
+
+function renderUsers(users) {
+  if (users.length === 0) {
+    usersTableBody.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-state">No users found.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  usersTableBody.innerHTML = "";
+
+  users.forEach((person) => {
+    const row = document.createElement("tr");
+    // Admins and your own account cannot be deleted
+    const canDelete = person.role !== "admin" && person.id !== currentUser.id;
+
+    row.innerHTML = `
+      <td><strong>${esc(person.name)}</strong></td>
+      <td>${esc(person.email)}</td>
+      <td><span class="tag">${esc(person.role)}</span></td>
+      <td>${esc([person.neighborhood, person.city].filter(Boolean).join(", ") || "-")}</td>
+      <td>${canDelete ? '<button class="btn btn-delete btn-delete-user">Delete</button>' : '<span class="muted">-</span>'}</td>
+    `;
+
+    if (canDelete) {
+      row.querySelector(".btn-delete-user").addEventListener("click", () => deleteUser(person));
+    }
+
+    usersTableBody.appendChild(row);
+  });
+}
+
+// DELETE /api/admin/users/:id (their reports, confirmations and bookmarks are removed too)
+async function deleteUser(person) {
+  const confirmed = confirm(
+    "Delete " + person.name + "? Their reports, confirmations and bookmarks will be deleted too."
+  );
+  if (!confirmed) return;
+
+  try {
+    const data = await api("/api/admin/users/" + person.id, "DELETE");
+    showMessage(data.message || "User deleted.");
+    fetchUsers();
+    fetchStats();
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+usersRefreshBtn.addEventListener("click", fetchUsers);
 
 // ------------------------------------------------------------
 // Start: show the feed as soon as the page opens

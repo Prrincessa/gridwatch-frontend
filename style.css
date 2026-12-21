@@ -6,7 +6,7 @@
 
 :root {
   --brand-black: #22262b;
-  --brand-red: #dda518;
+  --brand-red: #d4a017;
   --brand-red-dark: #7a5c00;
   --text-primary: #1f2226;
   --text-secondary: #555b63;
@@ -358,35 +358,35 @@ th {
   letter-spacing: 0.03em;
 }
 
-#feedTable th:nth-child(1),
-#feedTable td:nth-child(1) {
+.feed-table th:nth-child(1),
+.feed-table td:nth-child(1) {
   width: 14%;
 }
 
-#feedTable th:nth-child(2),
-#feedTable td:nth-child(2) {
+.feed-table th:nth-child(2),
+.feed-table td:nth-child(2) {
   width: 16%;
 }
 
-#feedTable th:nth-child(3),
-#feedTable td:nth-child(3) {
+.feed-table th:nth-child(3),
+.feed-table td:nth-child(3) {
   width: 22%;
   overflow-wrap: anywhere;
 }
 
-#feedTable th:nth-child(4),
-#feedTable td:nth-child(4) {
+.feed-table th:nth-child(4),
+.feed-table td:nth-child(4) {
   width: 16%;
 }
 
-#feedTable th:nth-child(5),
-#feedTable td:nth-child(5) {
+.feed-table th:nth-child(5),
+.feed-table td:nth-child(5) {
   width: 16%;
   white-space: nowrap;
 }
 
-#feedTable th:nth-child(6),
-#feedTable td:nth-child(6) {
+.feed-table th:nth-child(6),
+.feed-table td:nth-child(6) {
   width: 16%;
 }
 
@@ -499,6 +499,35 @@ tbody tr:hover {
   font-family: "Oswald", sans-serif;
   font-size: 1.9rem;
   color: var(--text-primary);
+}
+
+/* Admin: manage users */
+.span-all {
+  grid-column: 1 / -1;
+}
+
+.users-table {
+  min-width: 640px;
+}
+
+/* Feed sections (Southern / Northern Ghana) */
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 1.5rem 0 0.7rem;
+  padding-left: 0.7rem;
+  border-left: 4px solid var(--brand-red);
+}
+
+.filters + .section-heading {
+  margin-top: 0.4rem;
+}
+
+.section-heading h3 {
+  font-family: "Oswald", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
 /* Profile page */
